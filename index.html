@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>برای نیکی ❤️</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #110c1c 0%, #090612 50%, #040308 100%);
+      color: #f8fafc;
+      font-family: 'Vazirmatn', sans-serif;
+    }
+
+    /* Fullscreen Cosmic Starfield Canvas — never blocks clicks */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Dedicated Galaxy Canvas — never blocks clicks */
+    #galaxy-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Stages Container */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 10;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(16px) scale(0.98);
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.active {
+      display: flex;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Interactive elements guaranteed above everything */
+    .interactive-btn {
+      position: relative;
+      z-index: 9999;
+      pointer-events: auto;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Glowing Typography */
+    .glow-title {
+      background: linear-gradient(135deg, #ffffff 0%, #f5d0fe 48%, #ff4d8d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 26px rgba(255, 77, 141, 0.42));
+      pointer-events: none;
+    }
+
+    /* Primary Glowing Button */
+    .btn-glow {
+      background: linear-gradient(135deg, rgba(255, 77, 141, 0.94), rgba(168, 85, 247, 0.94));
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 0 24px rgba(255, 77, 141, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-glow:hover, .btn-glow:active {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 36px rgba(255, 77, 141, 0.72), 0 0 14px rgba(192, 132, 252, 0.55);
+      filter: brightness(1.08);
+    }
+
+    /* Subtle Glass Button */
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f1f5f9;
+      transition: all 0.2s ease;
+    }
+
+    .btn-glass:hover, .btn-glass:active {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* 3D Envelope Styling */
+    .envelope-scene {
+      perspective: 1200px;
+      width: min(88vw, 340px);
+      height: min(58vw, 225px);
+      position: relative;
+      z-index: 50;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #2a1026 0%, #19091a 100%);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.78), 0 0 36px rgba(192, 132, 252, 0.14);
+      border: 1px solid rgba(255, 77, 141, 0.24);
+      overflow: visible;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      z-index: 9998;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-sheet {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      height: 82%;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fffaf2 0%, #f5e6d3 100%);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      color: #4a2511;
+      pointer-events: none;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+    }
+
+    .envelope.open .envelope-sheet {
+      transform: translateY(-58%);
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: 14px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-pocket::before,
+    .envelope-pocket::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 55%;
+      pointer-events: none;
+    }
+
+    .envelope-pocket::before {
+      left: 0;
+      background: linear-gradient(135deg, #3b1536 0%, #240c21 100%);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+
+    .envelope-pocket::after {
+      right: 0;
+      background: linear-gradient(225deg, #3b1536 0%, #240c21 100%);
+      clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    }
+
+    .envelope-bottom-flap {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      border-radius: 14px;
+      background: linear-gradient(0deg, #2d102a 0%, #44193f 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      pointer-events: none;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58%;
+      z-index: 5;
+      transform-origin: top center;
+      pointer-events: none;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), z-index 0s 0.35s;
+    }
+
+    .envelope-flap-shape {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px 14px 0 0;
+      background: linear-gradient(180deg, #4b1d46 0%, #2c1028 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Realistic Melted Crimson Wax Seal */
+    .wax-seal-wrapper {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 84px;
+      height: 84px;
+      z-index: 9999;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+      outline: none;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 18px rgba(168, 24, 40, 0.5));
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .wax-seal-wrapper:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 26px rgba(212, 42, 62, 0.7));
+    }
+
+    .wax-seal-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .crack-line {
+      stroke: #fff3d6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      opacity: 0;
+      filter: drop-shadow(0 0 4px #ffd27d) drop-shadow(0 0 8px #ff5c7a);
+    }
+
+    .wax-seal-wrapper.cracking .crack-line {
+      opacity: 1;
+      animation: drawCrack 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes drawCrack {
+      0% { stroke-dashoffset: 120; opacity: 1; }
+      70% { stroke-dashoffset: 0; opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.9; }
+    }
+
+    .seal-piece {
+      transform-origin: 50px 50px;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+
+    .wax-seal-wrapper.broken .piece-1 {
+      transform: translate(-18px, 14px) rotate(-26deg);
+      opacity: 0;
+    }
+
+    .wax-seal-wrapper.broken .piece-2 {
+      transform: translate(19px, 10px) rotate(24deg);
+      opacity: 0;
+    }
+
+    .wax-seal-wrapper.broken .piece-3 {
+      transform: translate(-4px, -18px) rotate(-14deg);
+      opacity: 0;
+    }
+
+    .wax-seal-wrapper.broken {
+      pointer-events: none;
+    }
+
+    .wax-crumb {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border-radius: 40% 60% 55% 45%;
+      pointer-events: none;
+      z-index: 9999;
+      animation: crumbBurst 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes crumbBurst {
+      0% {
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.35) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    /* Letter Paper Card */
+    .letter-wrapper {
+      position: relative;
+      width: min(92vw, 440px);
+      max-height: 84vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+    }
+
+    .letter-card {
+      width: 100%;
+      max-height: 84vh;
+      overflow-y: auto;
+      background-color: #fffbf5;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(255, 240, 243, 0.72) 0%, rgba(255, 251, 245, 0.94) 55%, rgba(247, 232, 214, 0.96) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, transparent 18%, transparent 82%, rgba(222, 184, 152, 0.16) 100%);
+      color: #3e221b;
+      border-radius: 26px;
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.72),
+        0 0 54px rgba(255, 138, 165, 0.2),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+        inset 0 0 32px rgba(214, 164, 128, 0.14);
+      border: 1px solid rgba(236, 204, 178, 0.85);
+      padding: 2.2rem 1.7rem;
+      position: relative;
+      z-index: 2;
+      pointer-events: auto;
+      scrollbar-width: none;
+    }
+
+    /* Vine-style hanging flowers wrapping outside the letter card */
+    .floral-hanging {
+      position: absolute;
+      top: -18px;
+      bottom: -18px;
+      width: 92px;
+      height: calc(100% + 36px);
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.96;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+    }
+
+    .floral-hanging.right {
+      right: -46px;
+    }
+
+    .floral-hanging.left {
+      left: -46px;
+      transform: scaleX(-1);
+    }
+
+    /* Lush colorful floral bush tucked outside beneath the letter card */
+    .floral-bush-bottom {
+      position: absolute;
+      bottom: -66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px) scale(0.92);
+      width: min(108%, 450px);
+      height: 118px;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .floral-bush-bottom.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .letter-card::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Delicate, highly detailed botanical & mandala watermark behind the text */
+    .letter-watermark {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 26px;
+    }
+
+    .letter-line {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .letter-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Filtered Photo Overlay inside Final Stage — centered & locked */
+    #photo-overlay {
+      position: fixed;
+      left: 50%;
+      top: 43%;
+      transform: translate(-50%, -50%) scale(0.94);
+      width: min(76vw, 310px);
+      height: min(76vw, 310px);
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+      opacity: 0;
+      pointer-events: none;
+      filter: grayscale(100%) contrast(1.12) brightness(1.04);
+      box-shadow: 0 0 48px rgba(255, 255, 255, 0.22), 0 0 24px rgba(255, 77, 141, 0.16);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+      z-index: 4;
+    }
+
+    #photo-overlay.color-mode {
+      filter: contrast(1.05) brightness(1.03) saturate(1.08);
+    }
+
+    #photo-overlay.visible {
+      opacity: 0.96;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Twinkling Starfield Canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Stage 1: Intro -->
+  <section id="stage-intro" class="stage active text-center" style="display: flex; pointer-events: auto;">
+    <h1 class="glow-title float-slow mb-3 text-6xl sm:text-7xl font-extrabold tracking-tight">
+      نیکی
+    </h1>
+
+    <p class="pointer-events-none mb-4 max-w-xs text-base sm:text-lg font-light leading-relaxed text-purple-100/80">
+      یه نامه کوچیک برای قشنگ‌ترین آدم زندگیم
+    </p>
+
+    <div class="pointer-events-none mb-9 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-xs text-pink-100/90 backdrop-blur-md">
+      <span class="h-1.5 w-1.5 rounded-full bg-pink-400 animate-ping"></span>
+      <span>فقط برای تو</span>
+    </div>
+
+    <button id="btn-start" type="button" class="interactive-btn btn-glow rounded-full px-10 py-3.5 text-base font-semibold tracking-wide">
+      باز کردن
+    </button>
+  </section>
+
+  <!-- Stage 2: Interactive Envelope & Realistic Cracking Wax Seal -->
+  <section id="stage-envelope" class="stage text-center">
+    <p class="pointer-events-none mb-8 text-sm sm:text-base font-light text-pink-100/80">
+      یه چیزی برات نوشتم...
+    </p>
+
+    <div class="envelope-scene mb-8">
+      <div id="envelope" class="envelope" role="button" tabindex="0" aria-label="پاکت نامه">
+        <div class="envelope-sheet">
+          <span class="text-xs font-medium text-pink-600/80">برای</span>
+          <span class="text-2xl font-bold text-purple-950 mt-0.5">نیکی عزیزم</span>
+        </div>
+        <div class="envelope-pocket"></div>
+        <div class="envelope-bottom-flap"></div>
+        <div class="envelope-flap">
+          <div class="envelope-flap-shape"></div>
+        </div>
+        <button id="wax-seal" type="button" class="wax-seal-wrapper" aria-label="شکستن مهر و باز کردن پاکت">
+          <svg class="wax-seal-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="waxBody" cx="34%" cy="28%" r="68%">
+                <stop offset="0%" stop-color="#c92438" />
+                <stop offset="38%" stop-color="#9e1424" />
+                <stop offset="78%" stop-color="#620a14" />
+                <stop offset="100%" stop-color="#3c040a" />
+              </radialGradient>
+              <radialGradient id="waxRim" cx="30%" cy="25%" r="72%">
+                <stop offset="0%" stop-color="#e04356" />
+                <stop offset="50%" stop-color="#8b101e" />
+                <stop offset="100%" stop-color="#45050d" />
+              </radialGradient>
+              <linearGradient id="goldStamp" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffe8b6" />
+                <stop offset="50%" stop-color="#d49b4b" />
+                <stop offset="100%" stop-color="#7a4c18" />
+              </linearGradient>
+              <clipPath id="clipPiece1">
+                <polygon points="0,0 50,0 46,48 0,68" />
+              </clipPath>
+              <clipPath id="clipPiece2">
+                <polygon points="50,0 100,0 100,100 44,100 46,48" />
+              </clipPath>
+              <clipPath id="clipPiece3">
+                <polygon points="0,68 46,48 44,100 0,100" />
+              </clipPath>
+            </defs>
+
+            <g class="seal-piece piece-1" clip-path="url(#clipPiece1)">
+              <path d="M50,6 C62,4 74,9 82,17 C91,25 96,38 94,51 C93,65 88,78 78,86 C68,94 55,97 42,95 C29,93 17,87 10,76 C3,65 4,50 7,37 C10,25 18,14 29,9 C36,6 43,7 50,6 Z" fill="url(#waxBody)" />
+              <circle cx="50" cy="50" r="34" fill="none" stroke="url(#waxRim)" stroke-width="5" opacity="0.9" />
+              <circle cx="50" cy="50" r="29" fill="none" stroke="rgba(255,220,220,0.22)" stroke-width="1" />
+              <text x="50" y="59" text-anchor="middle" font-family="Vazirmatn, serif" font-size="38" font-weight="800" fill="url(#goldStamp)">ن</text>
+              <ellipse cx="36" cy="30" rx="14" ry="7" transform="rotate(-24 36 30)" fill="rgba(255,255,255,0.16)" />
+            </g>
+
+            <g class="seal-piece piece-2" clip-path="url(#clipPiece2)">
+              <path d="M50,6 C62,4 74,9 82,17 C91,25 96,38 94,51 C93,65 88,78 78,86 C68,94 55,97 42,95 C29,93 17,87 10,76 C3,65 4,50 7,37 C10,25 18,14 29,9 C36,6 43,7 50,6 Z" fill="url(#waxBody)" />
+              <circle cx="50" cy="50" r="34" fill="none" stroke="url(#waxRim)" stroke-width="5" opacity="0.9" />
+              <circle cx="50" cy="50" r="29" fill="none" stroke="rgba(255,220,220,0.22)" stroke-width="1" />
+              <text x="50" y="59" text-anchor="middle" font-family="Vazirmatn, serif" font-size="38" font-weight="800" fill="url(#goldStamp)">ن</text>
+              <ellipse cx="36" cy="30" rx="14" ry="7" transform="rotate(-24 36 30)" fill="rgba(255,255,255,0.16)" />
+            </g>
+
+            <g class="seal-piece piece-3" clip-path="url(#clipPiece3)">
+              <path d="M50,6 C62,4 74,9 82,17 C91,25 96,38 94,51 C93,65 88,78 78,86 C68,94 55,97 42,95 C29,93 17,87 10,76 C3,65 4,50 7,37 C10,25 18,14 29,9 C36,6 43,7 50,6 Z" fill="url(#waxBody)" />
+              <circle cx="50" cy="50" r="34" fill="none" stroke="url(#waxRim)" stroke-width="5" opacity="0.9" />
+              <circle cx="50" cy="50" r="29" fill="none" stroke="rgba(255,220,220,0.22)" stroke-width="1" />
+              <text x="50" y="59" text-anchor="middle" font-family="Vazirmatn, serif" font-size="38" font-weight="800" fill="url(#goldStamp)">ن</text>
+              <ellipse cx="36" cy="30" rx="14" ry="7" transform="rotate(-24 36 30)" fill="rgba(255,255,255,0.16)" />
+            </g>
+
+            <!-- Jagged Fracture Lines -->
+            <path class="crack-line" stroke-width="2.4" d="M50,6 L47,26 L51,38 L46,48 L44,74 L44,96" />
+            <path class="crack-line" stroke-width="1.8" d="M46,48 L27,57 L16,62 L4,68" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <p id="envelope-hint" class="pointer-events-none text-xs sm:text-sm text-purple-200/70 animate-pulse">
+      روی مهر بزن تا باز بشه
+    </p>
+  </section>
+
+  <!-- Stage 3: The Love Letter -->
+  <section id="stage-letter" class="stage">
+    <div class="letter-wrapper">
+      <!-- Hanging Vine Flowers: Right (full height, outside card, high detail) -->
+      <svg class="floral-hanging right" viewBox="0 0 110 560" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Main curling vine & delicate secondary tendril -->
+        <path d="M26,-6 C58,48 16,112 52,180 C84,242 22,310 58,384 C88,446 36,506 54,568" stroke="#5b7c5e" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M36,42 C68,78 78,128 48,176 C24,216 74,274 66,336 C60,382 28,434 46,488" stroke="#78997b" stroke-width="1.3" stroke-linecap="round" opacity="0.88"/>
+        <!-- Fine side twigs -->
+        <path d="M44,88 C68,94 82,110 88,128" stroke="#6f9172" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M52,182 C76,192 88,210 92,232" stroke="#6f9172" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M48,298 C74,308 86,328 84,352" stroke="#6f9172" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M56,412 C78,422 90,442 86,466" stroke="#6f9172" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M46,496 C68,506 78,524 76,544" stroke="#6f9172" stroke-width="1.2" stroke-linecap="round"/>
+
+        <!-- Detailed leaves along the full vine -->
+        <g>
+          <path d="M32,26 C48,18 56,30 40,38 C34,34 30,30 32,26 Z" fill="#84a886"/>
+          <path d="M46,64 C62,56 70,68 54,76 C48,72 44,68 46,64 Z" fill="#6f9372"/>
+          <path d="M36,118 C22,112 18,124 32,130 C37,126 39,122 36,118 Z" fill="#92b594"/>
+          <path d="M48,154 C66,146 72,158 56,166 C50,162 46,158 48,154 Z" fill="#779b79"/>
+          <path d="M62,212 C78,206 84,218 68,226 C62,222 59,217 62,212 Z" fill="#89ad8b"/>
+          <path d="M38,256 C24,250 20,262 34,268 C39,264 41,260 38,256 Z" fill="#6b8f6d"/>
+          <path d="M54,282 C70,276 76,288 60,296 C54,292 51,287 54,282 Z" fill="#94b796"/>
+          <path d="M62,338 C78,332 84,344 68,352 C62,348 59,343 62,338 Z" fill="#799d7b"/>
+          <path d="M40,378 C26,372 22,384 36,390 C41,386 43,382 40,378 Z" fill="#8ab08c"/>
+          <path d="M62,404 C78,398 84,410 68,418 C62,414 59,409 62,404 Z" fill="#6d9170"/>
+          <path d="M64,458 C80,452 86,464 70,472 C64,468 61,463 64,458 Z" fill="#95b897"/>
+          <path d="M42,482 C28,476 24,488 38,494 C43,490 45,486 42,482 Z" fill="#7a9e7c"/>
+          <path d="M52,526 C68,520 74,532 58,540 C52,536 49,531 52,526 Z" fill="#88ac8a"/>
+        </g>
+
+        <!-- Detailed Blossoms & Buds (top to bottom) -->
+        <g transform="translate(88, 128)">
+          <circle cx="0" cy="-6" r="5" fill="#f9a8c9"/><circle cx="5.7" cy="-1.8" r="5" fill="#f472b6"/>
+          <circle cx="3.5" cy="4.8" r="5" fill="#fbcfe8"/><circle cx="-3.5" cy="4.8" r="5" fill="#f48fb6"/>
+          <circle cx="-5.7" cy="-1.8" r="5" fill="#f9a8c9"/><circle cx="0" cy="0" r="3" fill="#f6c978"/>
+        </g>
+        <g transform="translate(92, 232)">
+          <circle cx="0" cy="-5.2" r="4.4" fill="#e9d5ff"/><circle cx="5" cy="-1.5" r="4.4" fill="#c084fc"/>
+          <circle cx="3" cy="4.2" r="4.4" fill="#f5f3ff"/><circle cx="-3" cy="4.2" r="4.4" fill="#d8b4fe"/>
+          <circle cx="-5" cy="-1.5" r="4.4" fill="#c084fc"/><circle cx="0" cy="0" r="2.6" fill="#fde047"/>
+        </g>
+        <g transform="translate(84, 352)">
+          <circle cx="0" cy="-5.8" r="4.8" fill="#fbcfe8"/><circle cx="5.5" cy="-1.8" r="4.8" fill="#fb7185"/>
+          <circle cx="3.4" cy="4.6" r="4.8" fill="#f9a8c9"/><circle cx="-3.4" cy="4.6" r="4.8" fill="#f472b6"/>
+          <circle cx="-5.5" cy="-1.8" r="4.8" fill="#ffe4e6"/><circle cx="0" cy="0" r="2.8" fill="#fbbf24"/>
+        </g>
+        <g transform="translate(86, 466)">
+          <circle cx="0" cy="-5.2" r="4.4" fill="#f9a8c9"/><circle cx="5" cy="-1.5" r="4.4" fill="#f48fb6"/>
+          <circle cx="3" cy="4.2" r="4.4" fill="#fbcfe8"/><circle cx="-3" cy="4.2" r="4.4" fill="#f472b6"/>
+          <circle cx="-5" cy="-1.5" r="4.4" fill="#f9a8c9"/><circle cx="0" cy="0" r="2.6" fill="#f5c26b"/>
+        </g>
+        <g transform="translate(76, 544)">
+          <circle cx="0" cy="-4.6" r="3.9" fill="#f5f3ff"/><circle cx="4.4" cy="-1.4" r="3.9" fill="#c084fc"/>
+          <circle cx="2.7" cy="3.7" r="3.9" fill="#e9d5ff"/><circle cx="-2.7" cy="3.7" r="3.9" fill="#d8b4fe"/>
+          <circle cx="-4.4" cy="-1.4" r="3.9" fill="#c084fc"/><circle cx="0" cy="0" r="2.2" fill="#fde047"/>
+        </g>
+
+        <!-- Small Baby's Breath & Pink Buds -->
+        <g fill="#fff1f5">
+          <circle cx="62" cy="54" r="2.4"/><circle cx="68" cy="49" r="1.6"/>
+          <circle cx="54" cy="146" r="2.2"/><circle cx="68" cy="264" r="2.4"/>
+          <circle cx="74" cy="260" r="1.5"/><circle cx="56" cy="316" r="2.2"/>
+          <circle cx="72" cy="426" r="2.3"/><circle cx="64" cy="508" r="2.4"/>
+        </g>
+
+        <!-- Extra Tiny Colorful Flowers along the Right Vine -->
+        <g>
+          <g transform="translate(56, 38)">
+            <circle cx="0" cy="-3.2" r="2.5" fill="#fbcfe8"/><circle cx="3" cy="-1" r="2.5" fill="#f472b6"/>
+            <circle cx="1.8" cy="2.6" r="2.5" fill="#f9a8c9"/><circle cx="-1.8" cy="2.6" r="2.5" fill="#fb7185"/>
+            <circle cx="-3" cy="-1" r="2.5" fill="#ffe4e6"/><circle cx="0" cy="0" r="1.4" fill="#fde047"/>
+          </g>
+          <g transform="translate(72, 168)">
+            <circle cx="0" cy="-2.8" r="2.2" fill="#e9d5ff"/><circle cx="2.7" cy="-0.8" r="2.2" fill="#c084fc"/>
+            <circle cx="1.6" cy="2.2" r="2.2" fill="#f5f3ff"/><circle cx="-1.6" cy="2.2" r="2.2" fill="#d8b4fe"/>
+            <circle cx="-2.7" cy="-0.8" r="2.2" fill="#c084fc"/><circle cx="0" cy="0" r="1.2" fill="#fde047"/>
+          </g>
+          <g transform="translate(46, 206)">
+            <circle cx="0" cy="-2.6" r="2" fill="#fde68a"/><circle cx="2.5" cy="-0.8" r="2" fill="#fbbf24"/>
+            <circle cx="1.5" cy="2" r="2" fill="#fef3c7"/><circle cx="-1.5" cy="2" r="2" fill="#f59e0b"/>
+            <circle cx="-2.5" cy="-0.8" r="2" fill="#fde68a"/><circle cx="0" cy="0" r="1.1" fill="#fffbeb"/>
+          </g>
+          <g transform="translate(76, 294)">
+            <circle cx="0" cy="-3" r="2.4" fill="#f9a8c9"/><circle cx="2.8" cy="-0.9" r="2.4" fill="#f48fb6"/>
+            <circle cx="1.7" cy="2.4" r="2.4" fill="#fbcfe8"/><circle cx="-1.7" cy="2.4" r="2.4" fill="#f472b6"/>
+            <circle cx="-2.8" cy="-0.9" r="2.4" fill="#f9a8c9"/><circle cx="0" cy="0" r="1.3" fill="#f6c978"/>
+          </g>
+          <g transform="translate(44, 342)">
+            <circle cx="0" cy="-2.6" r="2.1" fill="#e9d5ff"/><circle cx="2.5" cy="-0.8" r="2.1" fill="#c084fc"/>
+            <circle cx="1.5" cy="2.1" r="2.1" fill="#f5f3ff"/><circle cx="-1.5" cy="2.1" r="2.1" fill="#d8b4fe"/>
+            <circle cx="-2.5" cy="-0.8" r="2.1" fill="#c084fc"/><circle cx="0" cy="0" r="1.1" fill="#fef08a"/>
+          </g>
+          <g transform="translate(78, 408)">
+            <circle cx="0" cy="-2.8" r="2.2" fill="#ffe4e6"/><circle cx="2.7" cy="-0.8" r="2.2" fill="#fb7185"/>
+            <circle cx="1.6" cy="2.2" r="2.2" fill="#fbcfe8"/><circle cx="-1.6" cy="2.2" r="2.2" fill="#f472b6"/>
+            <circle cx="-2.7" cy="-0.8" r="2.2" fill="#ffe4e6"/><circle cx="0" cy="0" r="1.2" fill="#fde047"/>
+          </g>
+          <g transform="translate(54, 488)">
+            <circle cx="0" cy="-2.6" r="2" fill="#fde68a"/><circle cx="2.5" cy="-0.8" r="2" fill="#fbbf24"/>
+            <circle cx="1.5" cy="2" r="2" fill="#fef3c7"/><circle cx="-1.5" cy="2" r="2" fill="#f59e0b"/>
+            <circle cx="-2.5" cy="-0.8" r="2" fill="#fde68a"/><circle cx="0" cy="0" r="1.1" fill="#fffbeb"/>
+          </g>
+        </g>
+      </svg>
+
+      <!-- Hanging Vine Flowers: Left (full height, outside card, high detail) -->
+      <svg class="floral-hanging left" viewBox="0 0 110 560" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M26,-6 C58,48 16,112 52,180 C84,242 22,310 58,384 C88,446 36,506 54,568" stroke="#5b7c5e" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M36,42 C68,78 78,128 48,176 C24,216 74,274 66,336 C60,382 28,434 46,488" stroke="#78997b" stroke-width="1.3" stroke-linecap="round" opacity="0.88"/>
+        <path d="M44,88 C68,94 82,110 88,128" stroke="#6f9172" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M52,182 C76,192 88,210 92,232" stroke="#6f9172" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M48,298 C74,308 86,328 84,352" stroke="#6f9172" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M56,412 C78,422 90,442 86,466" stroke="#6f9172" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M46,496 C68,506 78,524 76,544" stroke="#6f9172" stroke-width="1.2" stroke-linecap="round"/>
+
+        <g>
+          <path d="M32,26 C48,18 56,30 40,38 C34,34 30,30 32,26 Z" fill="#84a886"/>
+          <path d="M46,64 C62,56 70,68 54,76 C48,72 44,68 46,64 Z" fill="#6f9372"/>
+          <path d="M36,118 C22,112 18,124 32,130 C37,126 39,122 36,118 Z" fill="#92b594"/>
+          <path d="M48,154 C66,146 72,158 56,166 C50,162 46,158 48,154 Z" fill="#779b79"/>
+          <path d="M62,212 C78,206 84,218 68,226 C62,222 59,217 62,212 Z" fill="#89ad8b"/>
+          <path d="M38,256 C24,250 20,262 34,268 C39,264 41,260 38,256 Z" fill="#6b8f6d"/>
+          <path d="M54,282 C70,276 76,288 60,296 C54,292 51,287 54,282 Z" fill="#94b796"/>
+          <path d="M62,338 C78,332 84,344 68,352 C62,348 59,343 62,338 Z" fill="#799d7b"/>
+          <path d="M40,378 C26,372 22,384 36,390 C41,386 43,382 40,378 Z" fill="#8ab08c"/>
+          <path d="M62,404 C78,398 84,410 68,418 C62,414 59,409 62,404 Z" fill="#6d9170"/>
+          <path d="M64,458 C80,452 86,464 70,472 C64,468 61,463 64,458 Z" fill="#95b897"/>
+          <path d="M42,482 C28,476 24,488 38,494 C43,490 45,486 42,482 Z" fill="#7a9e7c"/>
+          <path d="M52,526 C68,520 74,532 58,540 C52,536 49,531 52,526 Z" fill="#88ac8a"/>
+        </g>
+
+        <g transform="translate(88, 128)">
+          <circle cx="0" cy="-6" r="5" fill="#f9a8c9"/><circle cx="5.7" cy="-1.8" r="5" fill="#f472b6"/>
+          <circle cx="3.5" cy="4.8" r="5" fill="#fbcfe8"/><circle cx="-3.5" cy="4.8" r="5" fill="#f48fb6"/>
+          <circle cx="-5.7" cy="-1.8" r="5" fill="#f9a8c9"/><circle cx="0" cy="0" r="3" fill="#f6c978"/>
+        </g>
+        <g transform="translate(92, 232)">
+          <circle cx="0" cy="-5.2" r="4.4" fill="#e9d5ff"/><circle cx="5" cy="-1.5" r="4.4" fill="#c084fc"/>
+          <circle cx="3" cy="4.2" r="4.4" fill="#f5f3ff"/><circle cx="-3" cy="4.2" r="4.4" fill="#d8b4fe"/>
+          <circle cx="-5" cy="-1.5" r="4.4" fill="#c084fc"/><circle cx="0" cy="0" r="2.6" fill="#fde047"/>
+        </g>
+        <g transform="translate(84, 352)">
+          <circle cx="0" cy="-5.8" r="4.8" fill="#fbcfe8"/><circle cx="5.5" cy="-1.8" r="4.8" fill="#fb7185"/>
+          <circle cx="3.4" cy="4.6" r="4.8" fill="#f9a8c9"/><circle cx="-3.4" cy="4.6" r="4.8" fill="#f472b6"/>
+          <circle cx="-5.5" cy="-1.8" r="4.8" fill="#ffe4e6"/><circle cx="0" cy="0" r="2.8" fill="#fbbf24"/>
+        </g>
+        <g transform="translate(86, 466)">
+          <circle cx="0" cy="-5.2" r="4.4" fill="#f9a8c9"/><circle cx="5" cy="-1.5" r="4.4" fill="#f48fb6"/>
+          <circle cx="3" cy="4.2" r="4.4" fill="#fbcfe8"/><circle cx="-3" cy="4.2" r="4.4" fill="#f472b6"/>
+          <circle cx="-5" cy="-1.5" r="4.4" fill="#f9a8c9"/><circle cx="0" cy="0" r="2.6" fill="#f5c26b"/>
+        </g>
+        <g transform="translate(76, 544)">
+          <circle cx="0" cy="-4.6" r="3.9" fill="#f5f3ff"/><circle cx="4.4" cy="-1.4" r="3.9" fill="#c084fc"/>
+          <circle cx="2.7" cy="3.7" r="3.9" fill="#e9d5ff"/><circle cx="-2.7" cy="3.7" r="3.9" fill="#d8b4fe"/>
+          <circle cx="-4.4" cy="-1.4" r="3.9" fill="#c084fc"/><circle cx="0" cy="0" r="2.2" fill="#fde047"/>
+        </g>
+
+        <g fill="#fff1f5">
+          <circle cx="62" cy="54" r="2.4"/><circle cx="68" cy="49" r="1.6"/>
+          <circle cx="54" cy="146" r="2.2"/><circle cx="68" cy="264" r="2.4"/>
+          <circle cx="74" cy="260" r="1.5"/><circle cx="56" cy="316" r="2.2"/>
+          <circle cx="72" cy="426" r="2.3"/><circle cx="64" cy="508" r="2.4"/>
+        </g>
+
+        <!-- Extra Tiny Colorful Flowers along the Left Vine -->
+        <g>
+          <g transform="translate(56, 38)">
+            <circle cx="0" cy="-3.2" r="2.5" fill="#fbcfe8"/><circle cx="3" cy="-1" r="2.5" fill="#f472b6"/>
+            <circle cx="1.8" cy="2.6" r="2.5" fill="#f9a8c9"/><circle cx="-1.8" cy="2.6" r="2.5" fill="#fb7185"/>
+            <circle cx="-3" cy="-1" r="2.5" fill="#ffe4e6"/><circle cx="0" cy="0" r="1.4" fill="#fde047"/>
+          </g>
+          <g transform="translate(72, 168)">
+            <circle cx="0" cy="-2.8" r="2.2" fill="#e9d5ff"/><circle cx="2.7" cy="-0.8" r="2.2" fill="#c084fc"/>
+            <circle cx="1.6" cy="2.2" r="2.2" fill="#f5f3ff"/><circle cx="-1.6" cy="2.2" r="2.2" fill="#d8b4fe"/>
+            <circle cx="-2.7" cy="-0.8" r="2.2" fill="#c084fc"/><circle cx="0" cy="0" r="1.2" fill="#fde047"/>
+          </g>
+          <g transform="translate(46, 206)">
+            <circle cx="0" cy="-2.6" r="2" fill="#fde68a"/><circle cx="2.5" cy="-0.8" r="2" fill="#fbbf24"/>
+            <circle cx="1.5" cy="2" r="2" fill="#fef3c7"/><circle cx="-1.5" cy="2" r="2" fill="#f59e0b"/>
+            <circle cx="-2.5" cy="-0.8" r="2" fill="#fde68a"/><circle cx="0" cy="0" r="1.1" fill="#fffbeb"/>
+          </g>
+          <g transform="translate(76, 294)">
+            <circle cx="0" cy="-3" r="2.4" fill="#f9a8c9"/><circle cx="2.8" cy="-0.9" r="2.4" fill="#f48fb6"/>
+            <circle cx="1.7" cy="2.4" r="2.4" fill="#fbcfe8"/><circle cx="-1.7" cy="2.4" r="2.4" fill="#f472b6"/>
+            <circle cx="-2.8" cy="-0.9" r="2.4" fill="#f9a8c9"/><circle cx="0" cy="0" r="1.3" fill="#f6c978"/>
+          </g>
+          <g transform="translate(44, 342)">
+            <circle cx="0" cy="-2.6" r="2.1" fill="#e9d5ff"/><circle cx="2.5" cy="-0.8" r="2.1" fill="#c084fc"/>
+            <circle cx="1.5" cy="2.1" r="2.1" fill="#f5f3ff"/><circle cx="-1.5" cy="2.1" r="2.1" fill="#d8b4fe"/>
+            <circle cx="-2.5" cy="-0.8" r="2.1" fill="#c084fc"/><circle cx="0" cy="0" r="1.1" fill="#fef08a"/>
+          </g>
+          <g transform="translate(78, 408)">
+            <circle cx="0" cy="-2.8" r="2.2" fill="#ffe4e6"/><circle cx="2.7" cy="-0.8" r="2.2" fill="#fb7185"/>
+            <circle cx="1.6" cy="2.2" r="2.2" fill="#fbcfe8"/><circle cx="-1.6" cy="2.2" r="2.2" fill="#f472b6"/>
+            <circle cx="-2.7" cy="-0.8" r="2.2" fill="#ffe4e6"/><circle cx="0" cy="0" r="1.2" fill="#fde047"/>
+          </g>
+          <g transform="translate(54, 488)">
+            <circle cx="0" cy="-2.6" r="2" fill="#fde68a"/><circle cx="2.5" cy="-0.8" r="2" fill="#fbbf24"/>
+            <circle cx="1.5" cy="2" r="2" fill="#fef3c7"/><circle cx="-1.5" cy="2" r="2" fill="#f59e0b"/>
+            <circle cx="-2.5" cy="-0.8" r="2" fill="#fde68a"/><circle cx="0" cy="0" r="1.1" fill="#fffbeb"/>
+          </g>
+        </g>
+      </svg>
+
+      <article class="letter-card text-right">
+        <!-- Detailed Artistic & Organic Scattered Watermark (covering top, middle & bottom) -->
+        <div class="letter-watermark" aria-hidden="true">
+          <svg viewBox="0 0 400 640" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="wmGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#b56c54" />
+                <stop offset="50%" stop-color="#a64d63" />
+                <stop offset="100%" stop-color="#8c5a3c" />
+              </linearGradient>
+            </defs>
+
+            <!-- Organic flowing diagonal & swirling curves across the whole paper -->
+            <g stroke="url(#wmGold)" stroke-linecap="round">
+              <path d="M-20,90 C60,40 120,170 210,110 C290,55 340,180 430,130" stroke-width="1.1" stroke-dasharray="4 6" />
+              <path d="M-10,280 C90,210 140,360 250,270 C330,200 370,320 430,260" stroke-width="0.95" />
+              <path d="M-30,470 C70,400 150,550 260,450 C340,380 390,510 430,460" stroke-width="1.1" stroke-dasharray="3 5" />
+              <path d="M40,650 C110,540 240,620 330,510 C370,460 390,410 420,390" stroke-width="0.9" />
+              <path d="M350,-10 C280,100 360,210 240,340 C150,435 190,560 90,650" stroke-width="0.85" stroke-dasharray="2 6" />
+            </g>
+
+            <!-- Scattered Artistic Cluster 1: Top-Left -->
+            <g transform="translate(78, 118) rotate(-18)" stroke="url(#wmGold)" stroke-width="1.1" stroke-linecap="round">
+              <circle r="48" stroke-dasharray="2 4" stroke-width="0.8" />
+              <path d="M0,-44 C12,-28 12,-14 0,0 C-12,-14 -12,-28 0,-44 Z" />
+              <path d="M0,-44 C12,-28 12,-14 0,0 C-12,-14 -12,-28 0,-44 Z" transform="rotate(72)" />
+              <path d="M0,-44 C12,-28 12,-14 0,0 C-12,-14 -12,-28 0,-44 Z" transform="rotate(144)" />
+              <path d="M0,-44 C12,-28 12,-14 0,0 C-12,-14 -12,-28 0,-44 Z" transform="rotate(216)" />
+              <path d="M0,-44 C12,-28 12,-14 0,0 C-12,-14 -12,-28 0,-44 Z" transform="rotate(288)" />
+              <circle r="8" fill="url(#wmGold)" fill-opacity="0.25" />
+            </g>
+
+            <!-- Scattered Artistic Cluster 2: Mid-Right -->
+            <g transform="translate(328, 255) rotate(24)" stroke="url(#wmGold)" stroke-width="1.05" stroke-linecap="round">
+              <circle r="62" stroke-width="0.75" stroke-dasharray="5 4" />
+              <path d="M0,-58 C14,-38 14,-18 0,0 C-14,-18 -14,-38 0,-58 Z" />
+              <path d="M0,-58 C14,-38 14,-18 0,0 C-14,-18 -14,-38 0,-58 Z" transform="rotate(60)" />
+              <path d="M0,-58 C14,-38 14,-18 0,0 C-14,-18 -14,-38 0,-58 Z" transform="rotate(120)" />
+              <path d="M0,-58 C14,-38 14,-18 0,0 C-14,-18 -14,-38 0,-58 Z" transform="rotate(180)" />
+              <path d="M0,-58 C14,-38 14,-18 0,0 C-14,-18 -14,-38 0,-58 Z" transform="rotate(240)" />
+              <path d="M0,-58 C14,-38 14,-18 0,0 C-14,-18 -14,-38 0,-58 Z" transform="rotate(300)" />
+              <circle r="11" stroke-width="0.9" />
+            </g>
+
+            <!-- Central Off-Center Delicate Rose Mandala -->
+            <g transform="translate(178, 325) rotate(-12)" stroke="url(#wmGold)" stroke-linecap="round">
+              <circle r="96" stroke-width="0.85" stroke-dasharray="3 6" />
+              <circle r="72" stroke-width="0.95" />
+              <g stroke-width="0.9">
+                <path d="M0,-28 C10,-46 10,-62 0,-72 C-10,-62 -10,-46 0,-28 Z" />
+                <path d="M0,-28 C10,-46 10,-62 0,-72 C-10,-62 -10,-46 0,-28 Z" transform="rotate(45)" />
+                <path d="M0,-28 C10,-46 10,-62 0,-72 C-10,-62 -10,-46 0,-28 Z" transform="rotate(90)" />
+                <path d="M0,-28 C10,-46 10,-62 0,-72 C-10,-62 -10,-46 0,-28 Z" transform="rotate(135)" />
+                <path d="M0,-28 C10,-46 10,-62 0,-72 C-10,-62 -10,-46 0,-28 Z" transform="rotate(180)" />
+                <path d="M0,-28 C10,-46 10,-62 0,-72 C-10,-62 -10,-46 0,-28 Z" transform="rotate(225)" />
+                <path d="M0,-28 C10,-46 10,-62 0,-72 C-10,-62 -10,-46 0,-28 Z" transform="rotate(270)" />
+                <path d="M0,-28 C10,-46 10,-62 0,-72 C-10,-62 -10,-46 0,-28 Z" transform="rotate(315)" />
+              </g>
+            </g>
+
+            <!-- Rich Bottom Section: Asymmetric Floral & Botanical Clusters -->
+            <g transform="translate(86, 520) rotate(14)" stroke="url(#wmGold)" stroke-width="1.15" stroke-linecap="round">
+              <circle r="70" stroke-width="0.8" stroke-dasharray="2 5" />
+              <circle r="52" stroke-width="0.9" />
+              <path d="M0,-66 C14,-44 14,-22 0,0 C-14,-22 -14,-44 0,-66 Z" />
+              <path d="M0,-66 C14,-44 14,-22 0,0 C-14,-22 -14,-44 0,-66 Z" transform="rotate(45)" />
+              <path d="M0,-66 C14,-44 14,-22 0,0 C-14,-22 -14,-44 0,-66 Z" transform="rotate(90)" />
+              <path d="M0,-66 C14,-44 14,-22 0,0 C-14,-22 -14,-44 0,-66 Z" transform="rotate(135)" />
+              <path d="M0,-66 C14,-44 14,-22 0,0 C-14,-22 -14,-44 0,-66 Z" transform="rotate(180)" />
+              <path d="M0,-66 C14,-44 14,-22 0,0 C-14,-22 -14,-44 0,-66 Z" transform="rotate(225)" />
+              <path d="M0,-66 C14,-44 14,-22 0,0 C-14,-22 -14,-44 0,-66 Z" transform="rotate(270)" />
+              <path d="M0,-66 C14,-44 14,-22 0,0 C-14,-22 -14,-44 0,-66 Z" transform="rotate(315)" />
+              <circle r="10" fill="url(#wmGold)" fill-opacity="0.28" />
+            </g>
+
+            <g transform="translate(312, 548) rotate(-28)" stroke="url(#wmGold)" stroke-width="1.1" stroke-linecap="round">
+              <circle r="54" stroke-dasharray="4 4" stroke-width="0.85" />
+              <path d="M0,-48 C11,-30 11,-15 0,0 C-11,-15 -11,-30 0,-48 Z" />
+              <path d="M0,-48 C11,-30 11,-15 0,0 C-11,-15 -11,-30 0,-48 Z" transform="rotate(60)" />
+              <path d="M0,-48 C11,-30 11,-15 0,0 C-11,-15 -11,-30 0,-48 Z" transform="rotate(120)" />
+              <path d="M0,-48 C11,-30 11,-15 0,0 C-11,-15 -11,-30 0,-48 Z" transform="rotate(180)" />
+              <path d="M0,-48 C11,-30 11,-15 0,0 C-11,-15 -11,-30 0,-48 Z" transform="rotate(240)" />
+              <path d="M0,-48 C11,-30 11,-15 0,0 C-11,-15 -11,-30 0,-48 Z" transform="rotate(300)" />
+              <circle r="7" fill="url(#wmGold)" fill-opacity="0.3" />
+            </g>
+
+            <!-- Scattered Artistic Leaves, Twigs & Sparkle Dots -->
+            <g fill="url(#wmGold)" opacity="0.75">
+              <circle cx="48" cy="220" r="2.2" />
+              <circle cx="145" cy="84" r="1.8" />
+              <circle cx="290" cy="112" r="2.6" />
+              <circle cx="242" cy="198" r="1.7" />
+              <circle cx="95" cy="390" r="2.4" />
+              <circle cx="215" cy="465" r="2.1" />
+              <circle cx="355" cy="392" r="2.3" />
+              <circle cx="195" cy="592" r="2.5" />
+              <circle cx="248" cy="575" r="1.8" />
+              <circle cx="36" cy="442" r="1.9" />
+              <circle cx="362" cy="608" r="2.2" />
+            </g>
+
+            <!-- Tiny Delicate Stars / Flourishes -->
+            <g stroke="url(#wmGold)" stroke-width="0.95" stroke-linecap="round">
+              <path d="M265,92 L265,104 M259,98 L271,98" />
+              <path d="M122,226 L122,236 M117,231 L127,231" />
+              <path d="M278,396 L278,408 M272,402 L284,402" />
+              <path d="M204,552 L204,564 M198,558 L210,558" />
+              <path d="M44,588 L44,598 M39,593 L49,593" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="relative z-10 mb-5 flex items-center justify-between border-b border-purple-900/10 pb-3">
+          <div>
+            <p class="text-xs font-medium text-pink-600">تقدیم به</p>
+            <h2 class="text-2xl font-extrabold text-purple-950">نیکی قشنگم</h2>
+          </div>
+          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-pink-500/10 text-xl">
+            💌
+          </div>
+        </div>
+
+        <div class="relative z-10 space-y-4 text-sm sm:text-[15px] leading-8 font-normal text-slate-800">
+          <p class="letter-line">
+            راستش نمی‌دونم از کجا شروع کنم که بگم چقدر برام عزیزی... فقط می‌خوام بدونی از وقتی اومدی توی زندگیم، همه‌چیز یه رنگ دیگه گرفته، انگار یهو دنیا قشنگ‌تر شده و همه‌چی بهتر می‌گذره.
+          </p>
+          <p class="letter-line">
+            تو مهربون‌ترین و قشنگ‌ترین آدمی هستی که تو زندگیم دیدم. همین که کنارم هستی خودش بزرگ‌ترین دلگرمیه برام. خیلی آرزو دارم که یه روز با هم بزنیم به جاده، بریم سفر، کل دنیا رو بگردیم و کلی بخندیم و خاطره بسازیم؛ دلم می‌خواد همه‌جای قشنگِ این دنیا رو با خودت تجربه کنم. مرسی که با خنده‌هات و قلبِ قشنگت پیشم هستی.
+          </p>
+          <p class="letter-line font-semibold pt-1" style="color: #dc2626;">
+            بیشتر از اون چیزی که فکرش رو بکنی دوستت دارم؛ همیشه و همه‌جا به یادتم و حواسم بهت هست.
+          </p>
+          <p class="letter-line text-center text-3xl sm:text-4xl font-extrabold pt-3 pb-1 tracking-wide" style="color: #dc2626;">
+            عاشقتم💜
+          </p>
+        </div>
+
+        <div class="relative z-10 mt-7 flex justify-center letter-line">
+          <button id="btn-to-galaxy" type="button" class="interactive-btn btn-glow rounded-full px-8 py-3 text-sm sm:text-base font-semibold">
+            بریم سراغ سوپرایز آخر ✨
+          </button>
+        </div>
+      </article>
+
+      <!-- Colorful Floral Bush: Bottom (outside beneath the card) -->
+      <svg class="floral-bush-bottom" viewBox="0 0 460 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="bushPink" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffe4f0" />
+            <stop offset="55%" stop-color="#f472b6" />
+            <stop offset="100%" stop-color="#be185d" />
+          </radialGradient>
+          <radialGradient id="bushCoral" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffe4e6" />
+            <stop offset="55%" stop-color="#fb7185" />
+            <stop offset="100%" stop-color="#be123c" />
+          </radialGradient>
+          <radialGradient id="bushLav" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#f5f3ff" />
+            <stop offset="55%" stop-color="#c084fc" />
+            <stop offset="100%" stop-color="#6b21a8" />
+          </radialGradient>
+          <radialGradient id="bushGold" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fef9c3" />
+            <stop offset="60%" stop-color="#fbbf24" />
+            <stop offset="100%" stop-color="#b45309" />
+          </radialGradient>
+          <linearGradient id="leafDark" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4e7a52" />
+            <stop offset="100%" stop-color="#27422a" />
+          </linearGradient>
+          <linearGradient id="leafMid" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#7eb081" />
+            <stop offset="100%" stop-color="#3f6b43" />
+          </linearGradient>
+          <linearGradient id="leafLight" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#a8d1aa" />
+            <stop offset="100%" stop-color="#5d8c61" />
+          </linearGradient>
+        </defs>
+
+        <!-- Fine arching stems forming a dense delicate hedge -->
+        <g stroke="#3d5e41" stroke-linecap="round" opacity="0.88">
+          <path d="M55,118 C42,96 28,84 18,78" stroke-width="1.2" />
+          <path d="M88,118 C72,92 56,74 44,62" stroke-width="1.2" />
+          <path d="M122,120 C108,88 94,68 82,52" stroke-width="1.3" />
+          <path d="M158,120 C148,84 136,64 128,46" stroke-width="1.3" />
+          <path d="M196,120 C190,82 184,58 182,42" stroke-width="1.4" />
+          <path d="M230,120 C230,78 230,56 230,38" stroke-width="1.4" />
+          <path d="M264,120 C270,82 276,58 278,42" stroke-width="1.4" />
+          <path d="M302,120 C312,84 324,64 332,46" stroke-width="1.3" />
+          <path d="M338,120 C352,88 366,68 378,52" stroke-width="1.3" />
+          <path d="M372,118 C388,92 404,74 416,62" stroke-width="1.2" />
+          <path d="M405,118 C418,96 432,84 442,78" stroke-width="1.2" />
+        </g>
+
+        <!-- Dense small delicate foliage (dark back layer) -->
+        <g fill="url(#leafDark)">
+          <ellipse cx="32" cy="96" rx="10" ry="4.5" transform="rotate(-38 32 96)" />
+          <ellipse cx="52" cy="88" rx="11" ry="4.8" transform="rotate(-24 52 88)" />
+          <ellipse cx="74" cy="82" rx="11" ry="4.5" transform="rotate(-48 74 82)" />
+          <ellipse cx="96" cy="74" rx="10" ry="4.5" transform="rotate(-20 96 74)" />
+          <ellipse cx="118" cy="68" rx="11" ry="4.5" transform="rotate(-55 118 68)" />
+          <ellipse cx="142" cy="64" rx="10" ry="4.2" transform="rotate(-15 142 64)" />
+          <ellipse cx="166" cy="62" rx="10" ry="4.2" transform="rotate(-40 166 62)" />
+          <ellipse cx="192" cy="58" rx="10" ry="4.2" transform="rotate(-12 192 58)" />
+          <ellipse cx="218" cy="54" rx="10" ry="4.2" transform="rotate(-62 218 54)" />
+          <ellipse cx="242" cy="54" rx="10" ry="4.2" transform="rotate(62 242 54)" />
+          <ellipse cx="268" cy="58" rx="10" ry="4.2" transform="rotate(12 268 58)" />
+          <ellipse cx="294" cy="62" rx="10" ry="4.2" transform="rotate(40 294 62)" />
+          <ellipse cx="318" cy="64" rx="10" ry="4.2" transform="rotate(15 318 64)" />
+          <ellipse cx="342" cy="68" rx="11" ry="4.5" transform="rotate(55 342 68)" />
+          <ellipse cx="364" cy="74" rx="10" ry="4.5" transform="rotate(20 364 74)" />
+          <ellipse cx="386" cy="82" rx="11" ry="4.5" transform="rotate(48 386 82)" />
+          <ellipse cx="408" cy="88" rx="11" ry="4.8" transform="rotate(24 408 88)" />
+          <ellipse cx="428" cy="96" rx="10" ry="4.5" transform="rotate(38 428 96)" />
+        </g>
+
+        <!-- Mid lush layer of fine leaves -->
+        <g fill="url(#leafMid)">
+          <ellipse cx="44" cy="106" rx="9" ry="4" transform="rotate(-18 44 106)" />
+          <ellipse cx="66" cy="98" rx="9.5" ry="4.2" transform="rotate(22 66 98)" />
+          <ellipse cx="88" cy="92" rx="9" ry="4" transform="rotate(-32 88 92)" />
+          <ellipse cx="110" cy="86" rx="9.5" ry="4" transform="rotate(18 110 86)" />
+          <ellipse cx="132" cy="80" rx="9" ry="4" transform="rotate(-28 132 80)" />
+          <ellipse cx="154" cy="78" rx="9" ry="4" transform="rotate(34 154 78)" />
+          <ellipse cx="178" cy="74" rx="9" ry="3.8" transform="rotate(-20 178 74)" />
+          <ellipse cx="204" cy="70" rx="9" ry="3.8" transform="rotate(28 204 70)" />
+          <ellipse cx="230" cy="68" rx="9.5" ry="4" transform="rotate(0 230 68)" />
+          <ellipse cx="256" cy="70" rx="9" ry="3.8" transform="rotate(-28 256 70)" />
+          <ellipse cx="282" cy="74" rx="9" ry="3.8" transform="rotate(20 282 74)" />
+          <ellipse cx="306" cy="78" rx="9" ry="4" transform="rotate(-34 306 78)" />
+          <ellipse cx="328" cy="80" rx="9" ry="4" transform="rotate(28 328 80)" />
+          <ellipse cx="350" cy="86" rx="9.5" ry="4" transform="rotate(-18 350 86)" />
+          <ellipse cx="372" cy="92" rx="9" ry="4" transform="rotate(32 372 92)" />
+          <ellipse cx="394" cy="98" rx="9.5" ry="4.2" transform="rotate(-22 394 98)" />
+          <ellipse cx="416" cy="106" rx="9" ry="4" transform="rotate(18 416 106)" />
+        </g>
+
+        <!-- Front delicate bright leaflets -->
+        <g fill="url(#leafLight)">
+          <ellipse cx="58" cy="112" rx="7.5" ry="3.2" transform="rotate(-12 58 112)" />
+          <ellipse cx="98" cy="104" rx="8" ry="3.4" transform="rotate(24 98 104)" />
+          <ellipse cx="144" cy="96" rx="8" ry="3.4" transform="rotate(-16 144 96)" />
+          <ellipse cx="188" cy="90" rx="8" ry="3.2" transform="rotate(18 188 90)" />
+          <ellipse cx="216" cy="88" rx="7.5" ry="3.2" transform="rotate(-22 216 88)" />
+          <ellipse cx="244" cy="88" rx="7.5" ry="3.2" transform="rotate(22 244 88)" />
+          <ellipse cx="272" cy="90" rx="8" ry="3.2" transform="rotate(-18 272 90)" />
+          <ellipse cx="316" cy="96" rx="8" ry="3.4" transform="rotate(16 316 96)" />
+          <ellipse cx="362" cy="104" rx="8" ry="3.4" transform="rotate(-24 362 104)" />
+          <ellipse cx="402" cy="112" rx="7.5" ry="3.2" transform="rotate(12 402 112)" />
+        </g>
+
+        <!-- Delicate, densely clustered colorful blossoms -->
+        <!-- Center Coral Rose -->
+        <g transform="translate(230, 62)">
+          <ellipse cx="0" cy="-10" rx="6.5" ry="8.5" fill="url(#bushCoral)" />
+          <ellipse cx="0" cy="-10" rx="6.5" ry="8.5" fill="url(#bushCoral)" transform="rotate(60)" />
+          <ellipse cx="0" cy="-10" rx="6.5" ry="8.5" fill="url(#bushCoral)" transform="rotate(120)" />
+          <ellipse cx="0" cy="-10" rx="6.5" ry="8.5" fill="url(#bushCoral)" transform="rotate(180)" />
+          <ellipse cx="0" cy="-10" rx="6.5" ry="8.5" fill="url(#bushCoral)" transform="rotate(240)" />
+          <ellipse cx="0" cy="-10" rx="6.5" ry="8.5" fill="url(#bushCoral)" transform="rotate(300)" />
+          <circle cx="0" cy="0" r="4.5" fill="url(#bushGold)" />
+          <circle cx="-1.5" cy="-1.2" r="0.8" fill="#78350f" />
+          <circle cx="1.5" cy="-0.8" r="0.8" fill="#78350f" />
+          <circle cx="0" cy="1.5" r="0.8" fill="#78350f" />
+        </g>
+
+        <!-- Pink Roses (Left & Right) -->
+        <g transform="translate(154, 72)">
+          <ellipse cx="0" cy="-9" rx="6" ry="7.8" fill="url(#bushPink)" />
+          <ellipse cx="0" cy="-9" rx="6" ry="7.8" fill="url(#bushPink)" transform="rotate(72)" />
+          <ellipse cx="0" cy="-9" rx="6" ry="7.8" fill="url(#bushPink)" transform="rotate(144)" />
+          <ellipse cx="0" cy="-9" rx="6" ry="7.8" fill="url(#bushPink)" transform="rotate(216)" />
+          <ellipse cx="0" cy="-9" rx="6" ry="7.8" fill="url(#bushPink)" transform="rotate(288)" />
+          <circle cx="0" cy="0" r="3.8" fill="url(#bushGold)" />
+        </g>
+
+        <g transform="translate(306, 72)">
+          <ellipse cx="0" cy="-9" rx="6" ry="7.8" fill="url(#bushPink)" />
+          <ellipse cx="0" cy="-9" rx="6" ry="7.8" fill="url(#bushPink)" transform="rotate(72)" />
+          <ellipse cx="0" cy="-9" rx="6" ry="7.8" fill="url(#bushPink)" transform="rotate(144)" />
+          <ellipse cx="0" cy="-9" rx="6" ry="7.8" fill="url(#bushPink)" transform="rotate(216)" />
+          <ellipse cx="0" cy="-9" rx="6" ry="7.8" fill="url(#bushPink)" transform="rotate(288)" />
+          <circle cx="0" cy="0" r="3.8" fill="url(#bushGold)" />
+        </g>
+
+        <!-- Lavender Blossoms -->
+        <g transform="translate(192, 78)">
+          <ellipse cx="0" cy="-7.5" rx="5" ry="6.5" fill="url(#bushLav)" />
+          <ellipse cx="0" cy="-7.5" rx="5" ry="6.5" fill="url(#bushLav)" transform="rotate(72)" />
+          <ellipse cx="0" cy="-7.5" rx="5" ry="6.5" fill="url(#bushLav)" transform="rotate(144)" />
+          <ellipse cx="0" cy="-7.5" rx="5" ry="6.5" fill="url(#bushLav)" transform="rotate(216)" />
+          <ellipse cx="0" cy="-7.5" rx="5" ry="6.5" fill="url(#bushLav)" transform="rotate(288)" />
+          <circle cx="0" cy="0" r="3.2" fill="#fef08a" />
+        </g>
+
+        <g transform="translate(268, 78)">
+          <ellipse cx="0" cy="-7.5" rx="5" ry="6.5" fill="url(#bushLav)" />
+          <ellipse cx="0" cy="-7.5" rx="5" ry="6.5" fill="url(#bushLav)" transform="rotate(72)" />
+          <ellipse cx="0" cy="-7.5" rx="5" ry="6.5" fill="url(#bushLav)" transform="rotate(144)" />
+          <ellipse cx="0" cy="-7.5" rx="5" ry="6.5" fill="url(#bushLav)" transform="rotate(216)" />
+          <ellipse cx="0" cy="-7.5" rx="5" ry="6.5" fill="url(#bushLav)" transform="rotate(288)" />
+          <circle cx="0" cy="0" r="3.2" fill="#fef08a" />
+        </g>
+
+        <!-- Outer Delicate Buttercup & Pink Buds -->
+        <g transform="translate(106, 84)">
+          <ellipse cx="0" cy="-6.5" rx="4.5" ry="5.8" fill="url(#bushGold)" />
+          <ellipse cx="0" cy="-6.5" rx="4.5" ry="5.8" fill="url(#bushGold)" transform="rotate(72)" />
+          <ellipse cx="0" cy="-6.5" rx="4.5" ry="5.8" fill="url(#bushGold)" transform="rotate(144)" />
+          <ellipse cx="0" cy="-6.5" rx="4.5" ry="5.8" fill="url(#bushGold)" transform="rotate(216)" />
+          <ellipse cx="0" cy="-6.5" rx="4.5" ry="5.8" fill="url(#bushGold)" transform="rotate(288)" />
+          <circle cx="0" cy="0" r="2.6" fill="#78350f" />
+        </g>
+
+        <g transform="translate(354, 84)">
+          <ellipse cx="0" cy="-6.5" rx="4.5" ry="5.8" fill="url(#bushGold)" />
+          <ellipse cx="0" cy="-6.5" rx="4.5" ry="5.8" fill="url(#bushGold)" transform="rotate(72)" />
+          <ellipse cx="0" cy="-6.5" rx="4.5" ry="5.8" fill="url(#bushGold)" transform="rotate(144)" />
+          <ellipse cx="0" cy="-6.5" rx="4.5" ry="5.8" fill="url(#bushGold)" transform="rotate(216)" />
+          <ellipse cx="0" cy="-6.5" rx="4.5" ry="5.8" fill="url(#bushGold)" transform="rotate(288)" />
+          <circle cx="0" cy="0" r="2.6" fill="#78350f" />
+        </g>
+
+        <g transform="translate(64, 96)">
+          <ellipse cx="0" cy="-5.5" rx="3.8" ry="4.8" fill="url(#bushCoral)" />
+          <ellipse cx="0" cy="-5.5" rx="3.8" ry="4.8" fill="url(#bushCoral)" transform="rotate(72)" />
+          <ellipse cx="0" cy="-5.5" rx="3.8" ry="4.8" fill="url(#bushCoral)" transform="rotate(144)" />
+          <ellipse cx="0" cy="-5.5" rx="3.8" ry="4.8" fill="url(#bushCoral)" transform="rotate(216)" />
+          <ellipse cx="0" cy="-5.5" rx="3.8" ry="4.8" fill="url(#bushCoral)" transform="rotate(288)" />
+          <circle cx="0" cy="0" r="2.2" fill="#fef08a" />
+        </g>
+
+        <g transform="translate(396, 96)">
+          <ellipse cx="0" cy="-5.5" rx="3.8" ry="4.8" fill="url(#bushCoral)" />
+          <ellipse cx="0" cy="-5.5" rx="3.8" ry="4.8" fill="url(#bushCoral)" transform="rotate(72)" />
+          <ellipse cx="0" cy="-5.5" rx="3.8" ry="4.8" fill="url(#bushCoral)" transform="rotate(144)" />
+          <ellipse cx="0" cy="-5.5" rx="3.8" ry="4.8" fill="url(#bushCoral)" transform="rotate(216)" />
+          <ellipse cx="0" cy="-5.5" rx="3.8" ry="4.8" fill="url(#bushCoral)" transform="rotate(288)" />
+          <circle cx="0" cy="0" r="2.2" fill="#fef08a" />
+        </g>
+
+        <!-- Abundant Baby's Breath & Tiny Floral Accents -->
+        <g fill="#fff5f7">
+          <circle cx="82" cy="70" r="2.6" />
+          <circle cx="88" cy="66" r="1.8" />
+          <circle cx="128" cy="54" r="2.4" />
+          <circle cx="134" cy="50" r="1.6" />
+          <circle cx="172" cy="50" r="2.4" />
+          <circle cx="178" cy="46" r="1.7" />
+          <circle cx="210" cy="44" r="2.3" />
+          <circle cx="250" cy="44" r="2.3" />
+          <circle cx="282" cy="50" r="2.4" />
+          <circle cx="288" cy="46" r="1.7" />
+          <circle cx="326" cy="54" r="2.4" />
+          <circle cx="332" cy="50" r="1.6" />
+          <circle cx="372" cy="66" r="1.8" />
+          <circle cx="378" cy="70" r="2.6" />
+          <circle cx="44" cy="84" r="2" fill="#fde68a" />
+          <circle cx="416" cy="84" r="2" fill="#e9d5ff" />
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Stage 4: High-Detail Pure White Galaxy & 3 Photos -->
+  <section id="stage-galaxy" class="stage">
+    <canvas id="galaxy-canvas"></canvas>
+    <img id="photo-overlay" alt="عکس نیکی" />
+
+    <div class="fixed bottom-7 inset-x-0 flex flex-col items-center px-5 text-center" style="z-index: 9999; pointer-events: none;">
+      <div class="flex flex-wrap items-center justify-center gap-2.5" style="pointer-events: auto;">
+        <button id="btn-morph" type="button" class="interactive-btn btn-glow rounded-full px-7 py-3 text-sm font-semibold">
+          تبدیل کهکشان به سوپرایز
+        </button>
+        <button id="btn-next-photo" type="button" class="interactive-btn btn-glass hidden rounded-full px-5 py-3 text-xs sm:text-sm font-medium">
+          عکس بعدی (۱/۳)
+        </button>
+        <button id="btn-toggle-photo" type="button" class="interactive-btn btn-glass hidden rounded-full px-5 py-3 text-xs sm:text-sm font-medium">
+          نمایش عکس رنگی
+        </button>
+        <button id="btn-back-to-letter" type="button" class="interactive-btn btn-glass rounded-full px-5 py-3 text-xs sm:text-sm font-medium">
+          برگشت به نامه 💌
+        </button>
+      </div>
+
+      <p id="galaxy-hint" class="pointer-events-none mt-3 text-[11px] text-white/55">
+        برای دیدن عکس هایی که میخواستی روی دکمه بزن دختر خشگله🤍
+      </p>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      document.addEventListener('DOMContentLoaded', function () {
+        /* ----------------------------------------------------------
+         * Helper: safe single-fire tap/click binding (mobile + desktop)
+         * ---------------------------------------------------------- */
+        function bindTap(el, handler) {
+          if (!el) return;
+          var lastTap = 0;
+          var wrapped = function (e) {
+            var now = Date.now();
+            if (now - lastTap < 350) return;
+            lastTap = now;
+            try {
+              handler(e);
+            } catch (err) {
+              console.error('Interaction error:', err);
+            }
+          };
+          el.addEventListener('click', wrapped);
+          el.addEventListener('touchend', wrapped, { passive: true });
+        }
+
+        /* ----------------------------------------------------------
+         * 1. Background Twinkling Starfield Canvas + Gentle Shooting Stars
+         * ---------------------------------------------------------- */
+        var bgCanvas = document.getElementById('bg-canvas');
+        var bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
+        var bgStars = [];
+        var bgShootingStars = [];
+
+        function resizeBg() {
+          if (!bgCanvas) return;
+          bgCanvas.width = window.innerWidth;
+          bgCanvas.height = window.innerHeight;
+          bgStars = [];
+          var count = Math.min(360, Math.floor((bgCanvas.width * bgCanvas.height) / 2800));
+          for (var i = 0; i < count; i++) {
+            bgStars.push({
+              x: Math.random() * bgCanvas.width,
+              y: Math.random() * bgCanvas.height,
+              r: Math.random() * 1.15 + 0.3,
+              alpha: Math.random() * 0.45 + 0.14,
+              speed: Math.random() * 0.45 + 0.15,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        function maybeSpawnBgShootingStar() {
+          if (!bgCanvas) return;
+          if (bgShootingStars.length < 3 && Math.random() < 0.014) {
+            var startX = Math.random() * bgCanvas.width * 0.9;
+            var startY = Math.random() * bgCanvas.height * 0.5;
+            var speed = 5.5 + Math.random() * 4.5;
+            bgShootingStars.push({
+              x: startX,
+              y: startY,
+              vx: speed,
+              vy: speed * 0.42,
+              len: 48 + Math.random() * 52,
+              life: 1
+            });
+          }
+        }
+
+        function drawBgStars(t) {
+          if (bgCtx && bgCanvas) {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            for (var i = 0; i < bgStars.length; i++) {
+              var s = bgStars[i];
+              var twinkle = s.alpha * (0.65 + 0.35 * Math.sin(t * s.speed * 0.002 + s.phase));
+              bgCtx.beginPath();
+              bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+              bgCtx.fillStyle = 'rgba(255, 255, 255, ' + twinkle + ')';
+              bgCtx.fill();
+            }
+
+            maybeSpawnBgShootingStar();
+            for (var j = bgShootingStars.length - 1; j >= 0; j--) {
+              var m = bgShootingStars[j];
+              m.x += m.vx;
+              m.y += m.vy;
+              m.life -= 0.015;
+              if (m.life <= 0) {
+                bgShootingStars.splice(j, 1);
+                continue;
+              }
+              var tailX = m.x - m.len;
+              var tailY = m.y - m.len * 0.42;
+              var mGrad = bgCtx.createLinearGradient(m.x, m.y, tailX, tailY);
+              mGrad.addColorStop(0, 'rgba(255, 255, 255, ' + (m.life * 0.65) + ')');
+              mGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+              bgCtx.strokeStyle = mGrad;
+              bgCtx.lineWidth = 1.2;
+              bgCtx.beginPath();
+              bgCtx.moveTo(m.x, m.y);
+              bgCtx.lineTo(tailX, tailY);
+              bgCtx.stroke();
+            }
+          }
+          requestAnimationFrame(drawBgStars);
+        }
+
+        resizeBg();
+        window.addEventListener('resize', resizeBg);
+        requestAnimationFrame(drawBgStars);
+
+        /* ----------------------------------------------------------
+         * 2. Stage Manager (inline display + pointerEvents + classes)
+         * ---------------------------------------------------------- */
+        var stageIntro = document.getElementById('stage-intro');
+        var stageEnvelope = document.getElementById('stage-envelope');
+        var stageLetter = document.getElementById('stage-letter');
+        var stageGalaxy = document.getElementById('stage-galaxy');
+        var allStages = [stageIntro, stageEnvelope, stageLetter, stageGalaxy];
+        var envelopeReadyAt = 0;
+
+        function showStage(target) {
+          for (var i = 0; i < allStages.length; i++) {
+            var s = allStages[i];
+            if (!s) continue;
+            if (s === target) {
+              s.style.display = 'flex';
+              s.style.pointerEvents = 'auto';
+              void s.offsetWidth;
+              s.classList.add('active');
+            } else {
+              s.classList.remove('active');
+              s.style.pointerEvents = 'none';
+              (function (el) {
+                setTimeout(function () {
+                  if (!el.classList.contains('active')) {
+                    el.style.display = 'none';
+                  }
+                }, 1150);
+              })(s);
+            }
+          }
+        }
+
+        /* Stage 1 -> Stage 2 */
+        bindTap(document.getElementById('btn-start'), function (e) {
+          if (e && e.preventDefault) e.preventDefault();
+          if (e && e.stopPropagation) e.stopPropagation();
+          envelopeReadyAt = Date.now() + 650;
+          showStage(stageEnvelope);
+        });
+
+        /* ----------------------------------------------------------
+         * 3. Interactive Envelope & Cracking Wax Seal
+         * ---------------------------------------------------------- */
+        var envelope = document.getElementById('envelope');
+        var waxSeal = document.getElementById('wax-seal');
+        var envelopeHint = document.getElementById('envelope-hint');
+        var envelopeOpened = false;
+
+        function spawnWaxCrumbs() {
+          if (!waxSeal) return;
+          var colors = ['#c92438', '#8b101e', '#5a0811', '#ffd27d'];
+          for (var i = 0; i < 16; i++) {
+            var crumb = document.createElement('span');
+            crumb.className = 'wax-crumb';
+            var size = 4 + Math.random() * 6;
+            var angle = Math.random() * Math.PI * 2;
+            var dist = 34 + Math.random() * 58;
+            var dx = Math.cos(angle) * dist;
+            var dy = Math.sin(angle) * dist + 20;
+            crumb.style.width = size + 'px';
+            crumb.style.height = size * (0.7 + Math.random() * 0.5) + 'px';
+            crumb.style.background = colors[i % colors.length];
+            crumb.style.setProperty('--dx', dx + 'px');
+            crumb.style.setProperty('--dy', dy + 'px');
+            crumb.style.setProperty('--rot', (Math.random() - 0.5) * 260 + 'deg');
+            waxSeal.appendChild(crumb);
+            (function (el) {
+              setTimeout(function () {
+                if (el && el.parentNode) el.parentNode.removeChild(el);
+              }, 800);
+            })(crumb);
+          }
+        }
+
+        function openEnvelope() {
+          if (envelopeOpened) return;
+          if (Date.now() < envelopeReadyAt) return;
+          envelopeOpened = true;
+          if (envelopeHint) envelopeHint.textContent = 'در حال باز کردن...';
+
+          if (waxSeal) waxSeal.classList.add('cracking');
+
+          setTimeout(function () {
+            try { spawnWaxCrumbs(); } catch (err) { console.error(err); }
+            if (waxSeal) waxSeal.classList.add('broken');
+          }, 240);
+
+          setTimeout(function () {
+            if (envelope) envelope.classList.add('open');
+          }, 520);
+
+          setTimeout(function () {
+            showStage(stageLetter);
+            var lines = document.querySelectorAll('.letter-line');
+            var bush = document.querySelector('.floral-bush-bottom');
+            var letterCard = document.querySelector('.letter-card');
+
+            function updateBushVisibility() {
+              if (!bush || !letterCard) return;
+              var nearBottom = letterCard.scrollHeight - letterCard.scrollTop - letterCard.clientHeight <= 56;
+              if (nearBottom) {
+                bush.classList.add('show');
+              } else {
+                bush.classList.remove('show');
+              }
+            }
+
+            if (letterCard && !letterCard.dataset.bushBound) {
+              letterCard.dataset.bushBound = '1';
+              letterCard.addEventListener('scroll', updateBushVisibility, { passive: true });
+            }
+
+            for (var i = 0; i < lines.length; i++) {
+              (function (line, idx) {
+                setTimeout(function () {
+                  line.classList.add('show');
+                  if (idx === lines.length - 1) {
+                    updateBushVisibility();
+                  }
+                }, 220 + idx * 380);
+              })(lines[i], i);
+            }
+          }, 1450);
+        }
+
+        bindTap(waxSeal, function (e) {
+          if (e && e.stopPropagation) e.stopPropagation();
+          openEnvelope();
+        });
+        bindTap(envelope, openEnvelope);
+
+        /* Stage 3 -> Stage 4 */
+        bindTap(document.getElementById('btn-to-galaxy'), function () {
+          showStage(stageGalaxy);
+          initGalaxy();
+        });
+
+        bindTap(document.getElementById('btn-back-to-letter'), function () {
+          showStage(stageLetter);
+        });
+
+        /* ----------------------------------------------------------
+         * 4. High-Detail Pure White Galaxy (6,000 sharp stars) & 3 Photos
+         * ---------------------------------------------------------- */
+        var gCanvas = document.getElementById('galaxy-canvas');
+        var gCtx = gCanvas ? gCanvas.getContext('2d') : null;
+        var btnMorph = document.getElementById('btn-morph');
+        var btnNextPhoto = document.getElementById('btn-next-photo');
+        var btnTogglePhoto = document.getElementById('btn-toggle-photo');
+        var photoOverlay = document.getElementById('photo-overlay');
+        var galaxyHint = document.getElementById('galaxy-hint');
+
+        var particles = [];
+        var shootingStars = [];
+        var isMorphed = false;
+        var photoViewMode = 0; // 0: crisp white particles, 1: B&W overlay, 2: full-color overlay
+        var galaxyInitialized = false;
+        var portraitPoints = [];
+        var galaxyAngle = 0;
+        var pointerX = 0;
+        var pointerY = 0;
+        var targetPointerX = 0;
+        var targetPointerY = 0;
+
+        var PARTICLE_COUNT = 6000;
+        var PHOTO_LIST = [
+          '1000082012.jpg',
+          '1000082013.jpg',
+          '1000082014.jpg'
+        ];
+        var PERSIAN_NUMS = ['۱', '۲', '۳'];
+        var currentPhotoIndex = 0;
+        var cachedPortraitPoints = {};
+
+        function resizeGalaxy() {
+          if (!gCanvas) return;
+          gCanvas.width = window.innerWidth;
+          gCanvas.height = window.innerHeight;
+          if (isMorphed) {
+            assignTargets();
+          }
+        }
+
+        function handlePointerMove(clientX, clientY) {
+          targetPointerX = (clientX / window.innerWidth - 0.5) * 2;
+          targetPointerY = (clientY / window.innerHeight - 0.5) * 2;
+        }
+
+        window.addEventListener('mousemove', function (e) {
+          handlePointerMove(e.clientX, e.clientY);
+        });
+        window.addEventListener('touchmove', function (e) {
+          if (e.touches && e.touches[0]) {
+            handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+
+        function generateDefaultSilhouette() {
+          var off = document.createElement('canvas');
+          var size = 240;
+          off.width = size;
+          off.height = size;
+          var ctx = off.getContext('2d');
+
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, size, size);
+
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, 106, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(size * 0.39, size * 0.44, 25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(size * 0.38, size * 0.77, 38, 44, 0, Math.PI, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(size * 0.61, size * 0.47, 23, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(size * 0.62, size * 0.77, 35, 41, 0, Math.PI, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.translate(size * 0.5, size * 0.24);
+          ctx.beginPath();
+          ctx.moveTo(0, 12);
+          ctx.bezierCurveTo(-18, -4, -22, -22, 0, -8);
+          ctx.bezierCurveTo(22, -22, 18, -4, 0, 12);
+          ctx.fill();
+          ctx.restore();
+
+          if (photoOverlay) photoOverlay.src = off.toDataURL();
+          return sampleCanvasToPoints(ctx, size, size, false);
+        }
+
+        function sampleImageToPoints(img) {
+          var off = document.createElement('canvas');
+          var size = 240;
+          off.width = size;
+          off.height = size;
+          var ctx = off.getContext('2d');
+
+          var minSide = Math.min(img.width, img.height);
+          var sx = (img.width - minSide) / 2;
+          var sy = Math.max(0, (img.height - minSide) * 0.2);
+
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, size, size);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size / 2 - 4, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          ctx.restore();
+
+          return sampleCanvasToPoints(ctx, size, size, true);
+        }
+
+        function sampleCanvasToPoints(ctx, w, h, isPhoto) {
+          var imgData = ctx.getImageData(0, 0, w, h).data;
+          var points = [];
+          var step = isPhoto ? 3 : 4;
+
+          for (var y = 0; y < h; y += step) {
+            for (var x = 0; x < w; x += step) {
+              var idx = (y * w + x) * 4;
+              var r = imgData[idx];
+              var g = imgData[idx + 1];
+              var b = imgData[idx + 2];
+              var brightness = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+
+              if (brightness > (isPhoto ? 0.16 : 0.35)) {
+                points.push({
+                  nx: x / w - 0.5,
+                  ny: y / h - 0.5,
+                  b: brightness
+                });
+              }
+            }
+          }
+          return points;
+        }
+
+        function loadPhotoAt(index) {
+          var url = PHOTO_LIST[index];
+          if (photoOverlay) {
+            photoOverlay.src = url;
+          }
+          if (btnNextPhoto) {
+            btnNextPhoto.textContent = 'عکس بعدی (' + (PERSIAN_NUMS[index] || (index + 1)) + '/۳)';
+          }
+
+          if (cachedPortraitPoints[url]) {
+            portraitPoints = cachedPortraitPoints[url];
+            assignTargets();
+            return;
+          }
+
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var pts = sampleImageToPoints(img);
+              if (pts.length > 0) {
+                cachedPortraitPoints[url] = pts;
+                if (currentPhotoIndex === index) {
+                  portraitPoints = pts;
+                  assignTargets();
+                }
+              }
+            } catch (err) {
+              console.warn('Could not sample image pixels (CORS or local file restriction):', err);
+            }
+          };
+          img.onerror = function () {
+            console.warn('Image failed to load:', url);
+            if (currentPhotoIndex === index) {
+              portraitPoints = generateDefaultSilhouette();
+              assignTargets();
+            }
+          };
+          img.src = url;
+        }
+
+        function createParticles() {
+          particles = [];
+          var maxR = Math.min(window.innerWidth, window.innerHeight) * 0.48;
+
+          for (var i = 0; i < PARTICLE_COUNT; i++) {
+            var arm = i % 4;
+            var t = Math.pow(Math.random(), 0.72);
+            var radius = t * maxR;
+            var spiralTwist = Math.log(1 + radius * 0.032) * 2.85;
+            var spread = (1 - t * 0.45) * (Math.random() - 0.5) * (0.28 + t * 0.55);
+            var angle = (arm * Math.PI) / 2 + spiralTwist + spread;
+
+            var isBrightCore = t < 0.14;
+            var size = isBrightCore
+              ? Math.random() * 1.55 + 0.65
+              : (Math.random() < 0.06 ? Math.random() * 1.85 + 0.95 : Math.random() * 1.1 + 0.3);
+
+            particles.push({
+              radius: radius,
+              angle: angle,
+              spinSpeed: 0.0003 + (1 - t) * 0.0008,
+              x: window.innerWidth * 0.5 + Math.cos(angle) * radius,
+              y: window.innerHeight * 0.43 + Math.sin(angle) * radius * 0.46,
+              tx: window.innerWidth * 0.5,
+              ty: window.innerHeight * 0.43,
+              size: size,
+              alpha: isBrightCore ? (Math.random() * 0.25 + 0.75) : (Math.random() * 0.68 + 0.26),
+              targetAlpha: 0.9,
+              twinklePhase: Math.random() * Math.PI * 2,
+              hasTarget: false
+            });
+          }
+        }
+
+        function assignTargets() {
+          if (!portraitPoints.length || !gCanvas) return;
+          var cx = gCanvas.width * 0.5;
+          var cy = gCanvas.height * 0.43;
+          var scale = Math.min(gCanvas.width * 0.78, 320);
+
+          for (var i = 0; i < particles.length; i++) {
+            var pt = portraitPoints[i % portraitPoints.length];
+            particles[i].tx = cx + pt.nx * scale;
+            particles[i].ty = cy + pt.ny * scale;
+            particles[i].targetAlpha = Math.min(1, pt.b * 1.15);
+            particles[i].hasTarget = true;
+          }
+        }
+
+        function maybeSpawnShootingStar() {
+          if (!gCanvas) return;
+          if (shootingStars.length < 2 && Math.random() < 0.008) {
+            var startX = Math.random() * gCanvas.width * 0.85;
+            var startY = Math.random() * gCanvas.height * 0.35;
+            var speed = 7 + Math.random() * 6;
+            shootingStars.push({
+              x: startX,
+              y: startY,
+              vx: speed,
+              vy: speed * 0.42,
+              len: 55 + Math.random() * 55,
+              life: 1
+            });
+          }
+        }
+
+        function initGalaxy() {
+          if (galaxyInitialized) return;
+          galaxyInitialized = true;
+          resizeGalaxy();
+          createParticles();
+          portraitPoints = generateDefaultSilhouette();
+          assignTargets();
+          loadPhotoAt(currentPhotoIndex);
+          animateGalaxy();
+        }
+
+        function animateGalaxy() {
+          if (!galaxyInitialized || !gCtx || !gCanvas) return;
+          gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+
+          pointerX += (targetPointerX - pointerX) * 0.04;
+          pointerY += (targetPointerY - pointerY) * 0.04;
+
+          var cx = gCanvas.width * 0.5 + (isMorphed ? 0 : pointerX * 22);
+          var cy = gCanvas.height * 0.43 + (isMorphed ? 0 : pointerY * 16);
+          galaxyAngle += 0.00045;
+
+          maybeSpawnShootingStar();
+          for (var s = shootingStars.length - 1; s >= 0; s--) {
+            var m = shootingStars[s];
+            m.x += m.vx;
+            m.y += m.vy;
+            m.life -= 0.018;
+            if (m.life <= 0) {
+              shootingStars.splice(s, 1);
+              continue;
+            }
+            var tailX = m.x - m.len;
+            var tailY = m.y - m.len * 0.42;
+            var mGrad = gCtx.createLinearGradient(m.x, m.y, tailX, tailY);
+            mGrad.addColorStop(0, 'rgba(255, 255, 255, ' + (m.life * 0.95) + ')');
+            mGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            gCtx.strokeStyle = mGrad;
+            gCtx.lineWidth = 1.4;
+            gCtx.beginPath();
+            gCtx.moveTo(m.x, m.y);
+            gCtx.lineTo(tailX, tailY);
+            gCtx.stroke();
+          }
+
+          gCtx.fillStyle = '#ffffff';
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            if (isMorphed && p.hasTarget) {
+              p.x += (p.tx - p.x) * 0.072;
+              p.y += (p.ty - p.y) * 0.072;
+            } else {
+              p.angle += p.spinSpeed;
+              var gx = cx + Math.cos(p.angle + galaxyAngle) * p.radius;
+              var gy = cy + Math.sin(p.angle + galaxyAngle) * p.radius * 0.46;
+              p.x += (gx - p.x) * 0.085;
+              p.y += (gy - p.y) * 0.085;
+            }
+
+            var twinkle = 0.82 + 0.18 * Math.sin(galaxyAngle * 42 + p.twinklePhase);
+            gCtx.globalAlpha = isMorphed
+              ? (photoViewMode > 0 ? p.targetAlpha * 0.25 : p.targetAlpha * 0.96 * twinkle)
+              : p.alpha * twinkle;
+            gCtx.beginPath();
+            gCtx.arc(p.x, p.y, isMorphed ? Math.min(p.size, 1.25) : p.size, 0, Math.PI * 2);
+            gCtx.fill();
+          }
+          gCtx.globalAlpha = 1;
+
+          requestAnimationFrame(animateGalaxy);
+        }
+
+        bindTap(btnMorph, function () {
+          isMorphed = !isMorphed;
+
+          if (isMorphed) {
+            btnMorph.textContent = 'برگشت به کهکشان';
+            if (btnNextPhoto) btnNextPhoto.classList.remove('hidden');
+            if (btnTogglePhoto) btnTogglePhoto.classList.remove('hidden');
+            photoViewMode = 1;
+            if (photoOverlay) {
+              photoOverlay.src = PHOTO_LIST[currentPhotoIndex];
+              photoOverlay.classList.add('visible', 'color-mode');
+            }
+            if (btnTogglePhoto) btnTogglePhoto.textContent = 'نمایش ذرات کهکشانی';
+            if (galaxyHint) galaxyHint.innerHTML = 'می‌تونی بین ۳ تا عکس، حالت ذرات و رنگی جابه‌جا بشی<br>یا اینکه برگردی و نامت رو دوباره بخونی🤍';
+          } else {
+            btnMorph.textContent = 'تبدیل کهکشان به سوپرایز';
+            if (btnNextPhoto) btnNextPhoto.classList.add('hidden');
+            if (btnTogglePhoto) btnTogglePhoto.classList.add('hidden');
+            photoViewMode = 0;
+            if (photoOverlay) photoOverlay.classList.remove('visible', 'color-mode');
+            if (btnTogglePhoto) btnTogglePhoto.textContent = 'نمایش عکس رنگی';
+            if (galaxyHint) galaxyHint.textContent = 'برای دیدن عکس هایی که میخواستی روی دکمه بزن دختر خشگله🤍';
+          }
+        });
+
+        bindTap(btnNextPhoto, function () {
+          currentPhotoIndex = (currentPhotoIndex + 1) % PHOTO_LIST.length;
+          loadPhotoAt(currentPhotoIndex);
+        });
+
+        bindTap(btnTogglePhoto, function () {
+          photoViewMode = (photoViewMode === 0) ? 1 : 0;
+          if (!photoOverlay) return;
+          if (photoViewMode === 0) {
+            photoOverlay.classList.remove('visible', 'color-mode');
+            btnTogglePhoto.textContent = 'نمایش عکس رنگی';
+          } else {
+            photoOverlay.classList.add('visible', 'color-mode');
+            btnTogglePhoto.textContent = 'نمایش ذرات کهکشانی';
+          }
+        });
+
+        window.addEventListener('resize', resizeGalaxy);
+      });
+    })();
+  </script>
+</body>
+</html>
